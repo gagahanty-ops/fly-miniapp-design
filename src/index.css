@@ -1,0 +1,751 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Layout tokens — theme-agnostic (tg.js overrides --safe-* at runtime) */
+:root {
+  --safe-top: calc(
+    var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)
+  );
+  --safe-right: calc(
+    var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px)
+  );
+  --safe-bottom: calc(
+    var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)
+  );
+  --safe-left: calc(
+    var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px)
+  );
+  --fly-tab-bar-h: 66px;
+  --fly-tab-bar-pad: 8px;
+  --fly-tab-bar-stack: calc(var(--fly-tab-bar-h) + var(--fly-tab-bar-pad) + var(--safe-bottom));
+  --fly-screen-pb-tab: calc(var(--fly-tab-bar-stack) + 20px);
+  --fly-cta-h: 56px;
+  --fly-cta-pad: 12px;
+  --fly-screen-pb-cta: calc(var(--fly-cta-h) + var(--fly-cta-pad) + 16px + var(--safe-bottom));
+}
+
+/* ========== FLY Design Tokens — Aurora ========== */
+[data-theme="light"] {
+  /* RGB triplets (для Tailwind opacity-модификаторов /10 /20 и т.д.) */
+  --fly-violet-rgb: 109 85 255;
+  --fly-violet-deep-rgb: 69 40 196;
+  --fly-violet-soft-rgb: 138 124 255;
+  --fly-violet-glow-rgb: 166 147 255;
+  --fly-bg-rgb: 251 248 255;
+  --fly-bg-alt-rgb: 242 235 255;
+  --fly-bg-card-rgb: 255 255 255;
+  --fly-bg-elev-rgb: 247 242 255;
+  --fly-ink-rgb: 13 8 34;
+  --fly-success-rgb: 63 211 122;
+  --fly-warning-rgb: 255 181 70;
+  --fly-error-rgb: 255 90 110;
+
+  /* Hex алиасы (для inline-стилей с background: var(...)) */
+  --fly-violet: rgb(var(--fly-violet-rgb));
+  --fly-violet-deep: rgb(var(--fly-violet-deep-rgb));
+  --fly-violet-soft: rgb(var(--fly-violet-soft-rgb));
+  --fly-violet-glow: rgb(var(--fly-violet-glow-rgb));
+
+  --fly-lavender-mist: rgba(109, 85, 255, 0.16);
+  --fly-lavender-tint: rgba(109, 85, 255, 0.10);
+  --fly-bg: rgb(var(--fly-bg-rgb));
+  --fly-bg-alt: rgb(var(--fly-bg-alt-rgb));
+  --fly-bg-card: rgb(var(--fly-bg-card-rgb));
+  --fly-bg-elev: rgb(var(--fly-bg-elev-rgb));
+
+  --fly-ink: rgb(var(--fly-ink-rgb));
+  --fly-ink-muted: rgba(13, 8, 34, 0.64);
+  --fly-ink-soft: rgba(13, 8, 34, 0.40);
+
+  --fly-divider: rgba(13, 8, 34, 0.06);
+  --fly-border-card: rgba(13, 8, 34, 0.06);
+
+  --fly-shadow-card: 0 4px 16px -4px rgba(109, 85, 255, 0.08);
+  --fly-shadow-card-lg: 0 12px 32px -8px rgba(109, 85, 255, 0.16);
+  --fly-shadow-aurora: 0 24px 80px -16px rgba(109, 85, 255, 0.45);
+  --fly-shadow-aurora-soft: 0 16px 48px -16px rgba(109, 85, 255, 0.25);
+
+  --fly-aurora-violet: linear-gradient(135deg, #A693FF 0%, #7E66FF 50%, #4528C4 100%);
+  --fly-aurora-hero: radial-gradient(circle at 30% 0%, #C77DFF 0%, #6D55FF 35%, #4528C4 80%);
+  --fly-aurora-soft: radial-gradient(circle at 50% 50%, rgba(124, 92, 255, 0.45) 0%, transparent 70%);
+
+  --fly-glass-bg: rgba(255, 255, 255, 0.6);
+  --fly-glass-border: transparent;
+
+  --fly-success: rgb(var(--fly-success-rgb));
+  --fly-warning: rgb(var(--fly-warning-rgb));
+  --fly-error: rgb(var(--fly-error-rgb));
+
+  /* Legacy compatibility */
+  --accent: var(--fly-violet);
+  --bg-primary: var(--fly-bg-alt);
+  --bg-card: var(--fly-bg-card);
+  --bg-card-secondary: var(--fly-bg-elev);
+  --text-primary: var(--fly-ink);
+  --text-secondary: var(--fly-ink-muted);
+  --text-muted: var(--fly-ink-soft);
+  --border-color: var(--fly-border-card);
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  --font-heading: 'IBM Plex Sans', sans-serif;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --fly-violet-rgb: 109 85 255;
+  --fly-violet-deep-rgb: 69 40 196;
+  --fly-violet-soft-rgb: 138 124 255;
+  --fly-violet-glow-rgb: 166 147 255;
+  --fly-bg-rgb: 10 8 21;
+  --fly-bg-alt-rgb: 21 16 42;
+  --fly-bg-card-rgb: 48 40 92;
+  --fly-bg-elev-rgb: 58 48 108;
+  --fly-ink-rgb: 255 255 255;
+  --fly-success-rgb: 63 211 122;
+  --fly-warning-rgb: 255 181 70;
+  --fly-error-rgb: 255 90 110;
+
+  --fly-violet: rgb(var(--fly-violet-rgb));
+  --fly-violet-deep: rgb(var(--fly-violet-deep-rgb));
+  --fly-violet-soft: rgb(var(--fly-violet-soft-rgb));
+  --fly-violet-glow: rgb(var(--fly-violet-glow-rgb));
+
+  --fly-lavender-mist: rgba(124, 92, 255, 0.20);
+  --fly-lavender-tint: rgba(124, 92, 255, 0.14);
+  --fly-bg: rgb(var(--fly-bg-rgb));
+  --fly-bg-alt: rgb(var(--fly-bg-alt-rgb));
+  --fly-bg-card: rgb(var(--fly-bg-card-rgb));
+  --fly-bg-elev: rgb(var(--fly-bg-elev-rgb));
+
+  --fly-ink: rgb(var(--fly-ink-rgb));
+  --fly-ink-muted: rgba(255, 255, 255, 0.64);
+  --fly-ink-soft: rgba(255, 255, 255, 0.40);
+
+  --fly-divider: rgba(255, 255, 255, 0.10);
+  --fly-border-card: rgba(255, 255, 255, 0.10);
+
+  --fly-shadow-card: 0 2px 12px -2px rgba(0, 0, 0, 0.4);
+  --fly-shadow-card-lg: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+  --fly-shadow-aurora: 0 24px 80px -16px rgba(124, 92, 255, 0.55);
+  --fly-shadow-aurora-soft: 0 16px 48px -16px rgba(124, 92, 255, 0.35);
+
+  --fly-glass-bg: rgba(48, 40, 92, 0.72);
+  --fly-glass-border: transparent;
+
+  color-scheme: dark;
+}
+
+/* ========== Base ========== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--fly-bg);
+  color: var(--fly-ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-feature-settings: 'cv11', 'ss01', 'tnum';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: none;
+}
+
+body { touch-action: pan-y; }
+
+#root { min-height: 100dvh; }
+
+button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+input, textarea { font-family: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ========== Utilities ========== */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .glass {
+    background: var(--fly-glass-bg);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--fly-glass-border);
+  }
+
+  .aurora-glow { box-shadow: var(--fly-shadow-aurora); }
+  .aurora-glow-soft { box-shadow: var(--fly-shadow-aurora-soft); }
+
+  .bg-aurora-violet { background: var(--fly-aurora-violet); }
+  .bg-aurora-hero { background: var(--fly-aurora-hero); }
+
+  .aurora-pulse { position: relative; }
+  .aurora-pulse::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: var(--fly-aurora-soft);
+    filter: blur(40px);
+    z-index: -1;
+    animation: aurora-breathe 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes aurora-breathe {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  .text-balance { text-wrap: balance; }
+
+  /* Spacer under TG header buttons; --pad-content-top set in tg.js (sum of insets) */
+  .tg-top-inset {
+    height: var(--pad-content-top, 0px);
+    min-height: var(--pad-content-top, 0px);
+  }
+  html[data-tg-fullscreen='1'] .tg-top-inset {
+    min-height: max(var(--pad-content-top, 0px), 80px);
+  }
+  html[data-tg-fullscreen='1'][data-tg-platform='ios'] .tg-top-inset {
+    min-height: max(var(--pad-content-top, 0px), 96px);
+  }
+  .pb-safe {
+    padding-bottom: max(0px, var(--safe-bottom));
+  }
+  .px-safe {
+    padding-left: max(20px, var(--safe-left));
+    padding-right: max(20px, var(--safe-right));
+  }
+  .mx-safe {
+    margin-left: max(20px, var(--safe-left));
+    margin-right: max(20px, var(--safe-right));
+  }
+  .pb-tab-screen {
+    padding-bottom: var(--fly-screen-pb-tab);
+  }
+  .pb-cta-screen {
+    padding-bottom: var(--fly-screen-pb-cta);
+  }
+  .pb-scroll-screen {
+    padding-bottom: max(40px, calc(24px + var(--safe-bottom)));
+  }
+  .inset-bottom-safe {
+    bottom: max(0px, var(--safe-bottom));
+  }
+  .pb-fixed-bar {
+    padding-bottom: max(8px, var(--safe-bottom));
+  }
+  .pb-fixed-cta {
+    padding-bottom: max(20px, calc(12px + var(--safe-bottom)));
+  }
+}
+
+/* Light home — frosted violet glass (как на референс-скрине) */
+[data-theme="light"] .fly-home-hero-card {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(40px) brightness(1.05);
+  -webkit-backdrop-filter: blur(40px) brightness(1.05);
+  border: 1px solid transparent;
+  box-shadow: 0 24px 64px rgba(80, 48, 200, 0.24);
+}
+
+[data-theme="light"] .fly-home-tile.glass:not(.fly-home-hero-card) {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(var(--fly-bg-elev-rgb) / 0.97) 0%,
+      rgb(var(--fly-bg-elev-rgb) / 0.86) 100%
+    );
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid transparent;
+  box-shadow: 0 12px 32px -18px rgba(80, 48, 160, 0.28);
+}
+
+[data-theme="light"] .fly-home-tile.glass::before {
+  content: none;
+  display: none;
+}
+
+[data-theme="light"] .fly-home-hero-card .fly-home-hero-light-blobs {
+  opacity: 1;
+}
+
+[data-theme="light"] .fly-home-tile-glow {
+  opacity: 0;
+}
+
+[data-theme="light"] .fly-home-tile-glow--bottom {
+  opacity: 0;
+}
+
+[data-theme="light"] .fly-home-hero.aurora-pulse::before {
+  inset: -20px -20px 55% -20px;
+  opacity: 0.32;
+  background: radial-gradient(
+    ellipse 90% 70% at 50% 0%,
+    rgb(var(--fly-violet-rgb) / 0.2) 0%,
+    transparent 72%
+  );
+}
+
+[data-theme="light"] .fly-home-hero-card .fly-home-hero-title {
+  color: #fff;
+}
+
+[data-theme="light"] .fly-home-hero-card .fly-home-hero-subtitle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="light"] .fly-home-hero-card .fly-home-hero-badge {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+[data-theme="light"] .fly-home-hero-card .fly-home-hero-badge svg {
+  color: #fff;
+  stroke: currentColor;
+}
+
+[data-theme="dark"] .fly-home-hero-card {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(40px) brightness(1.05);
+  -webkit-backdrop-filter: blur(40px) brightness(1.05);
+  border: 1px solid transparent;
+  box-shadow: 0 24px 64px rgba(80, 48, 200, 0.22);
+}
+
+[data-theme="dark"] .fly-home-hero-card .fly-home-hero-badge {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+[data-theme="dark"] .fly-home-hero-card .fly-home-hero-badge svg {
+  color: #fff;
+}
+
+[data-theme="dark"] .fly-home-tile.glass:not(.fly-home-hero-card) {
+  border: 1px solid transparent;
+  box-shadow: 0 16px 48px -16px rgba(109, 85, 255, 0.25);
+}
+
+[data-theme="light"] .fly-home-hero-card .fly-home-hero-corner-glow {
+  display: none;
+}
+
+.fly-home-hero-arrow-float {
+  display: none;
+}
+
+.fly-home-browser-header {
+  display: none;
+}
+
+.fly-desktop-nav {
+  display: none;
+}
+
+.fly-home-hero-card-inner {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.fly-home-card-inner {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.fly-hero-card-inner {
+  width: 100%;
+  min-width: 0;
+}
+
+.fly-hero-card-visual {
+  background: none;
+}
+
+.fly-home-card-arrow-float {
+  display: none;
+}
+
+.fly-arrow-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.fly-arrow-chip svg {
+  display: block;
+  transform: translate(-0.75px, 0.75px);
+}
+
+.fly-home-hero-visual,
+.fly-home-card-visual {
+  margin-top: -2rem;
+  margin-bottom: -0.5rem;
+}
+
+.fly-main-cta-bar {
+  box-sizing: border-box;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: none;
+  padding-left: max(20px, var(--safe-left));
+  padding-right: max(20px, var(--safe-right));
+}
+
+.fly-main-cta-bar .fly-cta-btn {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: var(--fly-cta-h);
+  min-height: var(--fly-cta-h);
+}
+
+.fly-cta-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: var(--fly-cta-h);
+  min-height: var(--fly-cta-h);
+  border-radius: 16px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 24px rgba(109, 85, 255, 0.1);
+  transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fly-cta-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.fly-sheet-cta-row {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin-top: 1.25rem;
+}
+
+.fly-sheet-cta-row > .fly-cta-btn {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: var(--fly-cta-h);
+  min-height: var(--fly-cta-h);
+}
+
+.fly-cta-btn:disabled {
+  opacity: 0.5;
+}
+
+.fly-cta-wrap {
+  width: 100%;
+}
+
+/* ========== App container (legacy bridge) ========== */
+.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.app__content { flex: 1; position: relative; min-height: 0; width: 100%; }
+.page { padding: 16px; padding-bottom: 96px; max-width: 720px; margin: 0 auto; width: 100%; }
+
+/* ========== Desktop / browser layout ========== */
+html[data-layout="browser"] {
+  --fly-screen-pb-tab: 32px;
+  --fly-screen-pb-cta: 32px;
+}
+
+@media (min-width: 1024px) {
+  html[data-layout="browser"] {
+    --safe-top: 0px;
+    --safe-bottom: 0px;
+  }
+
+  html[data-layout="browser"] .tg-top-inset {
+    height: 0 !important;
+    min-height: 0 !important;
+  }
+
+  html[data-layout="browser"] body {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(109, 85, 255, 0.12), transparent),
+      var(--fly-bg-alt);
+  }
+
+  html[data-layout="browser"] .app.app--browser {
+    flex-direction: row;
+    align-items: stretch;
+    max-width: 1280px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 20px 24px;
+    gap: 28px;
+  }
+
+  html[data-layout="browser"] .app__content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  html[data-layout="browser"] .fly-screen-shell {
+    flex: 1;
+    min-height: calc(100dvh - 40px);
+    max-height: calc(100dvh - 40px);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--fly-bg);
+    border: 1px solid var(--fly-border-card);
+    box-shadow: var(--fly-shadow-card);
+  }
+
+  html[data-layout="browser"] .fly-screen-main {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  html[data-layout="browser"] .fly-desktop-nav {
+    display: flex;
+    width: 220px;
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
+    height: calc(100dvh - 40px);
+    padding: 12px 8px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--fly-bg);
+    border: 1px solid var(--fly-border-card);
+    box-shadow: var(--fly-shadow-card);
+    isolation: isolate;
+  }
+
+  html[data-layout="browser"] .fly-bottom-nav {
+    display: none !important;
+  }
+
+  html[data-layout="browser"] .px-safe {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  html[data-layout="browser"] .mx-safe {
+    margin-left: 32px;
+    margin-right: 32px;
+  }
+
+  html[data-layout="browser"] .pb-tab-screen {
+    padding-bottom: 32px;
+  }
+
+  html[data-layout="browser"] .fly-main-cta-bar {
+    left: calc((100vw - min(100vw, 1280px)) / 2 + 272px);
+    right: calc((100vw - min(100vw, 1280px)) / 2 + 24px);
+    width: auto;
+    padding-top: 12px;
+    padding-bottom: 24px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  html[data-layout="browser"] .fly-main-cta-bar--full {
+    left: calc((100vw - min(100vw, 1280px)) / 2 + 24px);
+    right: calc((100vw - min(100vw, 1280px)) / 2 + 24px);
+  }
+
+  html[data-layout="browser"] .fly-sheet-modal .fly-cta-btn {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  html[data-layout="browser"] .fly-sheet-modal {
+    width: min(calc(100% - 32px), 540px);
+  }
+
+  html[data-layout="browser"] .fly-home-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 8px;
+  }
+
+  html[data-layout="browser"] .fly-home-tg-header {
+    display: none;
+  }
+
+  html[data-layout="browser"] .fly-home-browser-header {
+    display: flex;
+  }
+
+  html[data-layout="browser"] .fly-home-hero {
+    margin-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  html[data-layout="browser"] .fly-home-hero-card-inner,
+  html[data-layout="browser"] .fly-home-card-inner {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'visual top'
+      'visual copy';
+    align-items: center;
+    gap: 0 12px;
+    padding: 16px 20px 16px 12px;
+  }
+
+  html[data-layout="browser"] .fly-home-hero-top,
+  html[data-layout="browser"] .fly-home-card-top {
+    grid-area: top;
+    align-self: start;
+    padding-top: 4px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: flex-start;
+  }
+
+  html[data-layout="browser"] .fly-home-hero-visual,
+  html[data-layout="browser"] .fly-home-card-visual {
+    grid-area: visual;
+    flex: none;
+    max-height: 176px;
+    margin: 0;
+  }
+
+  html[data-layout="browser"] .fly-home-hero-visual img,
+  html[data-layout="browser"] .fly-home-card-visual img {
+    width: 100% !important;
+    max-width: none;
+  }
+
+  html[data-layout="browser"] .fly-home-hero-copy,
+  html[data-layout="browser"] .fly-home-card-copy {
+    grid-area: copy;
+    align-self: center;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  html[data-layout="browser"] .fly-home-hero-title,
+  html[data-layout="browser"] .fly-home-card-title {
+    font-size: 22px;
+  }
+
+  html[data-layout="browser"] .fly-home-bento {
+    padding-top: 0 !important;
+    padding-bottom: 32px !important;
+  }
+
+  html[data-layout="browser"] .fly-home-bento-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  html[data-layout="browser"] .fly-home-hero-arrow-float,
+  html[data-layout="browser"] .fly-home-card-arrow-float {
+    display: block;
+  }
+
+  html[data-layout="browser"] .fly-home-hero-arrow-inline,
+  html[data-layout="browser"] .fly-home-card-arrow-inline {
+    display: none;
+  }
+
+  html[data-layout="browser"] .fly-hero-card-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'visual copy';
+    align-items: center;
+    gap: 0 16px;
+    padding: 0;
+  }
+
+  html[data-layout="browser"] .fly-hero-card-visual {
+    grid-area: visual;
+    width: auto;
+    max-width: 200px;
+    max-height: 176px;
+    justify-self: start;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  html[data-layout="browser"] .fly-hero-card-copy {
+    grid-area: copy;
+    align-self: center;
+    text-align: left;
+    padding: 0 !important;
+  }
+
+  html[data-layout="browser"] .fly-login-shell {
+    min-height: calc(100dvh - 40px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+  }
+
+  html[data-layout="browser"] .fly-login-panel {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px 36px;
+    border-radius: 24px;
+    background: var(--fly-bg-card);
+    border: 1px solid var(--fly-border-card);
+    box-shadow: var(--fly-shadow-card-lg);
+  }
+}
+
+/* Page loader (used by Suspense fallback) */
+.page-loader { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
+.page-loader__logo { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; }
+.page-loader__ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid rgba(109, 85, 255, 0.18);
+  border-top-color: var(--fly-violet);
+  animation: pl-spin 0.9s linear infinite;
+}
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+
+
+/* Линия-блик по верхней кромке hero-карты — читалась как светлый «край» */
+.fly-home-hero-shine {
+  display: none;
+}

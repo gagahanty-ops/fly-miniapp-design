@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0A0815" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Fly</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=block" rel="stylesheet" />
+    <style>
+      body { background: #0A0815; margin: 0; }
+      body[data-theme="light"] { background: #FBF8FF; }
+      #splash-fallback {
+        position: fixed; inset: 0; z-index: 99999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: #0A0815; color: #fff; font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+      }
+      body[data-theme="light"] #splash-fallback { background: #FBF8FF; color: #0D0822; }
+      #splash-fallback img { width: 82px; height: auto; }
+      #splash-fallback .name { margin-top: 14px; font-size: 18px; font-weight: 700; letter-spacing: 3px; }
+      #splash-fallback .spin {
+        margin-top: 22px; width: 22px; height: 22px; border-radius: 50%;
+        border: 2px solid rgba(109,85,255,0.22); border-top-color: #6D55FF;
+        animation: splash-spin 0.8s linear infinite;
+      }
+      @keyframes splash-spin { to { transform: rotate(360deg); } }
+      #js-error { display: none; margin-top: 24px; text-align: center; }
+      #js-error .msg { font-size: 13px; color: rgba(13,8,34,0.55); max-width: 280px; margin: 0 auto 16px; word-break: break-word; }
+      #js-error button { padding: 12px 32px; border-radius: 9999px; background: #6D55FF; color: #fff; font-size: 15px; font-weight: 600; border: none; }
+    </style>
+    <script>
+      window.onerror = function(msg, src, line, col, err) {
+        var el = document.getElementById('js-error');
+        if (el) {
+          el.style.display = 'block';
+          var m = document.getElementById('js-error-msg');
+          if (m) m.textContent = msg + ' (' + (src||'').split('/').pop() + ':' + line + ')';
+        }
+      };
+    </script>
+  </head>
+  <body>
+    <div id="splash-fallback">
+      <img src="/logo.svg" alt="FLY" />
+      <div class="name">FLY</div>
+      <div class="spin" aria-hidden="true"></div>
+      <div id="js-error">
+        <div class="msg" id="js-error-msg">Ошибка загрузки</div>
+        <button onclick="location.reload()">Перезагрузить</button>
+      </div>
+    </div>
+    <script>
+      try {
+        var tg = window.Telegram && window.Telegram.WebApp;
+        var inTg = tg && typeof tg.initData === 'string' && tg.initData.length > 0;
+        var theme = (inTg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light'))
+          ? tg.colorScheme
+          : (localStorage.getItem('app-theme') || 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+        document.body.setAttribute('data-theme', theme);
+        if (theme === 'light') {
+          document.body.style.background = '#FBF8FF';
+          var sf = document.getElementById('splash-fallback');
+          if (sf) { sf.style.background = '#FBF8FF'; sf.style.color = '#0D0822'; }
+        }
+      } catch(e) {}
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <script>
+      setTimeout(function() {
+        var root = document.getElementById('root');
+        if (root && root.children.length > 0) {
+          var fb = document.getElementById('splash-fallback');
+          if (fb) fb.style.display = 'none';
+        }
+      }, 4000);
+    </script>
+  </body>
+</html>

@@ -11,6 +11,7 @@ import { CardTopupSheet } from '../components/sheets/CardTopupSheet';
 import { CardMaintenanceSheet } from '../components/sheets/CardMaintenanceSheet';
 import { CardCarousel } from '../components/cards/CardCarousel';
 import { TransactionList } from '../components/cards/TransactionList';
+import { useTheme } from '../ThemeContext';
 import { getMyCards, getCardTransactions, deleteCard, claimCardGift } from '../api';
 import { mapBackendCard } from '../lib/cards-storage';
 import { tg } from '../lib/tg';
@@ -196,6 +197,25 @@ function Cards() {
   const hasCards = cards.length > 0;
   const safeIdx = Math.min(activeIdx, Math.max(0, cards.length - 1));
   const activeCard = hasCards ? cards[safeIdx] : null;
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  const SCENE_BG_DARK = {
+    premium:  'radial-gradient(96% 50% at 50% -6%, rgba(196,150,66,.5), transparent 58%), linear-gradient(180deg,#161005 0%,#08060a 72%)',
+    travel:   'radial-gradient(96% 50% at 50% -6%, rgba(60,102,200,.55), transparent 58%), linear-gradient(180deg,#0b1123 0%,#08080f 72%)',
+    business: 'radial-gradient(96% 50% at 50% -6%, rgba(140,110,235,.55), transparent 58%), linear-gradient(180deg,#0f0a1e 0%,#08060f 72%)',
+    _default: 'radial-gradient(92% 46% at 50% -8%, rgba(120,110,200,.42), transparent 60%), linear-gradient(180deg,#0d0b18 0%,#07070d 72%)',
+  };
+  const SCENE_BG_LIGHT = {
+    premium:  'radial-gradient(120% 68% at 50% -12%, rgba(224,182,110,.34), transparent 62%), linear-gradient(180deg,#faf3e4 0%,#f0e5cd 100%)',
+    travel:   'radial-gradient(120% 68% at 50% -12%, rgba(120,150,232,.32), transparent 62%), linear-gradient(180deg,#eef1fb 0%,#e2e7f6 100%)',
+    business: 'radial-gradient(120% 68% at 50% -12%, rgba(150,120,240,.32), transparent 62%), linear-gradient(180deg,#f1edfc 0%,#e6dff7 100%)',
+    _default: 'radial-gradient(120% 68% at 50% -12%, rgba(140,130,220,.28), transparent 62%), linear-gradient(180deg,#eef0fa 0%,#e4e2f4 100%)',
+  };
+  const _sceneMap = isDark ? SCENE_BG_DARK : SCENE_BG_LIGHT;
+  const sceneBg = activeCard ? (_sceneMap[activeCard.tariffId] || _sceneMap._default) : null;
+  const panelStyle = !activeCard ? undefined : (isDark
+    ? { background: 'rgba(255,255,255,0.065)', border: '1px solid rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.11), 0 20px 44px -26px rgba(0,0,0,0.75)' }
+    : { background: '#ffffff', border: '1px solid rgba(30,24,70,0.07)', boxShadow: '0 16px 38px -16px rgba(45,35,110,0.26), 0 3px 8px -4px rgba(45,35,110,0.13), inset 0 1px 0 rgba(255,255,255,0.9)' });
   // Ключ для DELETE и для трекинга «идёт удаление» — san, либо локальный id
   // (у failed/issuing карт san=null, тогда трекать надо по backendId).
   const activeKey = activeCard ? (activeCard.san || String(activeCard.backendId)) : null;
@@ -235,7 +255,7 @@ function Cards() {
   // (без этого при входе мелькал пустой хаб перед редиректом на оффер).
   if (loading && !hasCards) {
     return (
-      <Screen showBgImage>
+      <Screen showBgImage sceneBg={sceneBg}>
         <div className="min-h-[60dvh] grid place-items-center">
           <div
             className="w-7 h-7 rounded-full border-2 border-violet/25 border-t-violet animate-spin"
@@ -248,7 +268,7 @@ function Cards() {
 
   return (
     <>
-      <Screen showBgImage>
+      <Screen showBgImage sceneBg={sceneBg}>
         <PageHeader
           onBack={() => goBack(navigate)}
           onProfile={() => navigate('/profile')}
@@ -444,7 +464,7 @@ function Cards() {
                         <ChevronRight size={14} strokeWidth={2.5} />
                       </motion.button>
                     </div>
-                    <div className="rounded-xl overflow-hidden bg-bg-card border border-line-card">
+                    <div className="rounded-xl overflow-hidden" style={panelStyle}>
                       {txLoading
                         ? <div className="px-5 py-8 text-center text-[13px] text-ink-soft">Загружаем…</div>
                         : <TransactionList transactions={displayedTx} />

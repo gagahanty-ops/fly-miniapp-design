@@ -30,6 +30,7 @@ export function Screen({
   children,
   contentClassName,
   showBgImage = false,
+  sceneBg = null,
   className,
 }) {
   const hasCustomPb = contentClassName && /\bpb-/.test(contentClassName);
@@ -52,6 +53,14 @@ export function Screen({
       )}
 
       <AuroraBackdrop />
+
+      {sceneBg && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{ background: sceneBg, transition: 'background 600ms ease' }}
+        />
+      )}
 
       <main
         className={cn(

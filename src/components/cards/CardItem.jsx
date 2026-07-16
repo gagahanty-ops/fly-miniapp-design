@@ -34,6 +34,41 @@ export const VARIANT_BORDER = {
   business: 'rgba(170,130,255,0.45)',
 };
 
+// ─── НОВЫЙ визуал карты: богатый градиент + 3D-объект (арт дизайнера) ───
+const VARIANT_CARDG = {
+  premium:  'radial-gradient(135% 125% at 80% 44%, #e2ac58 0%, #b07f34 38%, #6e4c1f 72%, #4a3316 100%)',
+  travel:   'radial-gradient(135% 125% at 80% 44%, #5484ff 0%, #2a55d6 38%, #16357f 72%, #0f2660 100%)',
+  business: 'radial-gradient(135% 125% at 80% 44%, #8f6cff 0%, #5f3fe0 38%, #3a219e 72%, #281566 100%)',
+};
+const VARIANT_OBJ = { premium: '/obj_physical.png?v=1', travel: '/obj_travel.png?v=1', business: '/obj_business.png?v=1' };
+const VARIANT_OBJSTYLE = {
+  premium:  { height: '69%', right: '7%', top: '47%' },
+  travel:   { height: '80%', right: '4%', top: '50%' },
+  business: { height: '82%', right: '4%', top: '50%' },
+};
+
+const VARIANT_GLOW = { premium: 'rgba(150,110,40,0.42)', travel: 'rgba(36,72,200,0.52)', business: 'rgba(92,52,214,0.52)' };
+const FACE_IMG = { premium: '/card1_face.webp', travel: '/card2_face.webp', business: '/card3_face.webp' };
+const FACE_SCRIM = {
+  premium:  'radial-gradient(150% 95% at -6% 0%, rgba(40,26,10,.82) 0%, transparent 54%), linear-gradient(98deg, rgba(40,26,10,.99) 0%, rgba(40,26,10,.98) 38%, rgba(40,26,10,.78) 47%, rgba(40,26,10,.3) 57%, rgba(40,26,10,0) 68%), linear-gradient(0deg, rgba(40,26,10,.55) 0%, transparent 40%)',
+  travel:   'radial-gradient(150% 95% at -6% 0%, rgba(8,20,54,.82) 0%, transparent 54%), linear-gradient(98deg, rgba(8,20,54,.99) 0%, rgba(8,20,54,.98) 38%, rgba(8,20,54,.78) 47%, rgba(8,20,54,.3) 57%, rgba(8,20,54,0) 68%), linear-gradient(0deg, rgba(8,20,54,.55) 0%, transparent 40%)',
+  business: 'radial-gradient(150% 95% at -6% 0%, rgba(26,15,70,.82) 0%, transparent 54%), linear-gradient(98deg, rgba(26,15,70,.99) 0%, rgba(26,15,70,.98) 38%, rgba(26,15,70,.78) 47%, rgba(26,15,70,.3) 57%, rgba(26,15,70,0) 68%), linear-gradient(0deg, rgba(26,15,70,.55) 0%, transparent 40%)',
+};
+
+function HeroBackdrop({ variant, dimmed }) {
+  const face = FACE_IMG[variant];
+  return (
+    <>
+      <div className="absolute inset-0 pointer-events-none" style={{ background: VARIANT_CARDG[variant] }} />
+      {face && (
+        <img src={face} alt="" aria-hidden className="absolute inset-0 w-full h-full pointer-events-none"
+          style={{ objectFit: 'cover', filter: dimmed ? 'saturate(0.7) brightness(0.85)' : 'none' }} />
+      )}
+      <div className="absolute inset-0 pointer-events-none" style={{ background: FACE_SCRIM[variant] }} />
+    </>
+  );
+}
+
 // Маленькая визуальная плашка-превью карты (для списка подарков, выбора
 // тарифа в чекаутах и т.п.). Тот же вариант оформления, что у CardItem.
 export function MiniCardPreview({ tariffId, gradient, className = '', style }) {
@@ -223,15 +258,17 @@ export function CardItem({
       className="relative w-full rounded-xl overflow-hidden p-5 text-white shrink-0 flex flex-col"
       style={{
         border: `1px solid ${borderColor}`,
-        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 6px 16px rgba(20, 10, 50, 0.35)',
+        boxShadow: `0 26px 52px -14px rgba(0,0,0,0.6), 0 16px 50px -20px ${VARIANT_GLOW[variant] || 'rgba(90,70,190,0.4)'}, 0 0 0 1px rgba(255,255,255,0.14), inset 0 2px 0 rgba(255,255,255,0.16)`,
         aspectRatio: '1.7 / 1',
         // GPU-слой + paint-containment: декорации не вызывают перерисовку
         // соседних карт, а CSS scroll-snap не «зависает» при свайпе.
         transform: 'translateZ(0)',
-        contain: 'layout paint',
+        contain: 'layout',
       }}
     >
-      <VariantBackdrop variant={variant} gradient={card.gradient} dimmed={effectiveLocked} />
+      {VARIANT_CARDG[variant]
+        ? <HeroBackdrop variant={variant} dimmed={effectiveLocked} />
+        : <VariantBackdrop variant={variant} gradient={card.gradient} dimmed={effectiveLocked} />}
       <div className="absolute inset-0 pointer-events-none hidden dark:block" style={{ background: 'rgba(22, 14, 52, 0.18)' }} />
       <div
         className="absolute inset-x-0 top-0 h-px pointer-events-none z-20"
@@ -239,7 +276,7 @@ export function CardItem({
       />
 
       <div className="relative flex items-start justify-between">
-        <img src="/logo.svg" alt="FLY" className="w-7 h-auto opacity-90" />
+        <img src="/logo.svg" alt="FLY" className="w-7 h-auto opacity-95" />
         {!effectiveLocked && (
           <motion.button
             whileTap={{ scale: 0.9 }}
@@ -273,29 +310,26 @@ export function CardItem({
         </div>
       )}
 
-      <div className="relative mt-auto flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] text-white/75 font-medium uppercase tracking-wider truncate">
-            {isGift && card.senderDisplay
-              ? `Подарок от ${card.senderDisplay}`
-              : card.name}
-          </p>
-          <p className="mt-1 text-[28px] font-bold leading-none tabular-nums">
-            {effectiveHidden ? (
-              '••••'
-            ) : (
-              <AnimatedBalance
-                value={Number(card.balance) || 0}
-                symbol={currencySymbol(card.currency)}
-                pending={topupPending}
-                startedAt={topupStartedAt}
-                outcome={topupOutcome}
-              />
-            )}
-          </p>
-        </div>
-        <p className="shrink-0 text-[11px] text-white/70 font-medium tabular-nums tracking-[0.16em]">
-          {effectiveHidden ? '•• ••••' : `•• ${card.lastFour}`}
+      <div className="relative mt-auto flex flex-col items-start">
+        <span className="inline-flex items-center max-w-[76%] truncate mb-2.5 px-3 py-1.5 rounded-full text-[12px] font-semibold text-white"
+          style={{ background: 'rgba(255,255,255,0.17)', border: '1px solid rgba(255,255,255,0.30)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18)', textShadow: '0 1px 3px rgba(0,0,0,0.3)' }}>
+          {isGift && card.senderDisplay ? `Подарок от ${card.senderDisplay}` : card.name}
+        </span>
+        <p className="text-[33px] font-extrabold leading-none tabular-nums tracking-[-0.02em]" style={{ textShadow: '0 3px 18px rgba(0,0,0,0.5)' }}>
+          {effectiveHidden ? (
+            '••••'
+          ) : (
+            <AnimatedBalance
+              value={Number(card.balance) || 0}
+              symbol={currencySymbol(card.currency)}
+              pending={topupPending}
+              startedAt={topupStartedAt}
+              outcome={topupOutcome}
+            />
+          )}
+        </p>
+        <p className="mt-2.5 text-[12px] font-medium text-white/75 tabular-nums tracking-[0.14em]">
+          {effectiveHidden ? '•• ••••' : `•••• ${card.lastFour}`}
         </p>
       </div>
     </div>
